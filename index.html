@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0b1e">
+<title>🔱 Trident — Vault</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+:root{
+  --bg:#0f0b1e; --bg2:#171130; --panel:#1b1340; --panel2:#241a52;
+  --line:#34245f; --line2:#4a3580;
+  --text:#ece6ff; --sub:#b3a6e6; --dim:#7d6db5;
+  --pink:#ff7edb; --teal:#5ef1d6; --lav:#b98aff; --peach:#ffb38a;
+  --cyan:#7ad7ff; --yellow:#ffe07a; --green:#9dffb0; --red:#ff8aa6;
+  --accent:#ff7edb; --accent2:#5ef1d6;
+  --glowp:0 0 8px rgba(255,126,219,.55); --glowt:0 0 8px rgba(94,241,214,.5); --glowl:0 0 8px rgba(185,138,255,.55);
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:
+     radial-gradient(900px 500px at 10% -5%, rgba(255,126,219,.10), transparent 60%),
+     radial-gradient(900px 600px at 100% 0%, rgba(94,241,214,.09), transparent 55%),
+     radial-gradient(800px 700px at 50% 120%, rgba(185,138,255,.12), transparent 60%),
+     var(--bg);
+  color:var(--text); font-size:14px; line-height:1.55; display:flex; flex-direction:column; overflow:hidden;
+}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--lav),var(--pink));border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+a{color:var(--cyan);text-decoration:none;}
+a:hover{text-shadow:var(--glowt);}
+button{font-family:inherit;}
+
+.topbar{display:flex;align-items:center;gap:10px;padding:9px 14px;flex:none;height:50px;
+  background:linear-gradient(90deg, rgba(255,126,219,.10), rgba(94,241,214,.06), rgba(185,138,255,.10));
+  border-bottom:1px solid var(--line2);backdrop-filter:blur(6px);}
+.logo{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;letter-spacing:.3px;}
+.logo .t{filter:drop-shadow(0 0 6px var(--pink));}
+.logo .grad{background:linear-gradient(90deg,var(--pink),var(--cyan),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.vault{color:var(--sub);font-size:12px;}
+.spacer{flex:1;}
+.btn{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:9px;padding:6px 11px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;}
+.btn:hover{border-color:var(--pink);box-shadow:var(--glowp);}
+.btn.accent{background:linear-gradient(90deg,var(--pink),var(--lav));color:#150b22;border:none;font-weight:700;box-shadow:var(--glowp);}
+.btn.accent:hover{filter:brightness(1.1);}
+.btn.sm{padding:5px 9px;font-size:12px;}
+.btn.ghost{background:transparent;}
+.hamb{display:none;}
+
+.body{flex:1;display:flex;min-height:0;position:relative;}
+.sidebar{width:290px;flex:none;background:linear-gradient(180deg,var(--bg2),var(--bg));border-right:1px solid var(--line2);display:flex;flex-direction:column;min-height:0;z-index:20;}
+.tabs{display:flex;padding:9px 9px 0;gap:5px;}
+.tab{flex:1;text-align:center;padding:8px 4px;border-radius:9px 9px 0 0;cursor:pointer;font-size:12px;color:var(--sub);background:transparent;border:none;font-weight:600;}
+.tab.active{background:var(--panel);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent);}
+.tab.active[data-view="dash"]{box-shadow:inset 0 -2px 0 var(--teal);}
+.tab.active[data-view="habits"]{box-shadow:inset 0 -2px 0 var(--lav);}
+.tab:hover:not(.active){color:var(--text);}
+.sidepane{flex:1;overflow-y:auto;padding:9px;min-height:0;}
+.searchrow{display:flex;gap:6px;margin-bottom:8px;}
+.searchbox{flex:1;background:var(--panel);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;color:var(--text);font:inherit;font-size:13px;}
+.searchbox:focus{outline:none;border-color:var(--cyan);box-shadow:var(--glowt);}
+.iconbtn{background:var(--panel);border:1px solid var(--line2);border-radius:9px;color:var(--sub);cursor:pointer;padding:0 9px;font-size:14px;}
+.iconbtn:hover{color:var(--text);border-color:var(--teal);}
+
+.tree{font-size:13px;user-select:none;}
+.trow{display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:8px;cursor:pointer;color:var(--sub);white-space:nowrap;overflow:hidden;}
+.trow:hover{background:var(--panel);color:var(--text);}
+.trow.active{background:linear-gradient(90deg,rgba(255,126,219,.18),rgba(94,241,214,.10));color:var(--text);}
+.trow .ic{flex:none;width:14px;text-align:center;font-size:11px;}
+.trow .nm{overflow:hidden;text-overflow:ellipsis;}
+.children{margin-left:11px;border-left:1px solid var(--line);padding-left:4px;}
+.collapsed > .children{display:none;}
+.tfolder > .trow .nm{color:var(--lav);font-weight:600;text-shadow:var(--glowl);}
+
+.main{flex:1;display:flex;flex-direction:column;min-height:0;}
+.view{flex:1;min-height:0;display:none;flex-direction:column;}
+.view.active{display:flex;}
+
+.edbar{display:flex;align-items:center;gap:8px;padding:9px 16px;border-bottom:1px solid var(--line);flex:none;}
+.edbar .path{font-size:12px;color:var(--sub);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.edbar .dirty{color:var(--peach);font-size:11px;text-shadow:0 0 6px rgba(255,179,138,.5);}
+.edwrap{flex:1;display:flex;min-height:0;}
+.editor{flex:1;background:transparent;color:var(--text);border:none;resize:none;padding:22px 26px;
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.75;outline:none;tab-size:2;}
+.editor.hidden{display:none;}
+.preview{flex:1;overflow-y:auto;padding:22px 34px;}
+.preview.full{padding:24px 9%;}
+.split .editor,.split .preview{width:50%;}
+.split .preview{border-left:1px solid var(--line);}
+.preview.hidden{display:none;}
+
+.preview h1,.preview h2,.preview h3,.preview h4{line-height:1.3;font-weight:800;margin:1.1em 0 .5em;}
+.preview h1{font-size:1.9em;color:var(--pink);text-shadow:var(--glowp);border-bottom:1px solid var(--line2);padding-bottom:.2em;}
+.preview h2{font-size:1.5em;color:var(--teal);text-shadow:var(--glowt);}
+.preview h3{font-size:1.22em;color:var(--lav);text-shadow:var(--glowl);}
+.preview h4{font-size:1.05em;color:var(--peach);}
+.preview p{margin:.6em 0;}
+.preview ul,.preview ol{margin:.5em 0;padding-left:1.5em;}
+.preview li{margin:.18em 0;}
+.preview code{background:var(--panel2);padding:.12em .4em;border-radius:5px;font-family:ui-monospace,monospace;font-size:.88em;color:var(--peach);}
+.preview pre{background:#120c28;border:1px solid var(--line2);border-radius:10px;padding:13px 15px;overflow-x:auto;box-shadow:inset 0 0 18px rgba(185,138,255,.08);}
+.preview pre code{background:none;padding:0;color:var(--sub);}
+.preview blockquote{border-left:3px solid var(--lav);margin:.6em 0;padding:.1em 1em;color:var(--sub);}
+.preview hr{border:none;border-top:1px solid var(--line2);margin:1.4em 0;}
+.preview a.wikilink{color:var(--cyan);border-bottom:1px dashed var(--line2);}
+.preview a.wikilink:hover{text-shadow:var(--glowt);}
+.preview .tag{border-radius:20px;padding:1px 9px;font-size:.82em;font-weight:600;}
+.preview mark{background:var(--yellow);color:#1a1030;border-radius:3px;padding:0 3px;}
+.preview table{border-collapse:collapse;margin:.7em 0;}
+.preview th,.preview td{border:1px solid var(--line2);padding:5px 11px;}
+.preview th{background:var(--panel2);color:var(--teal);}
+.preview img{max-width:100%;border-radius:8px;}
+.preview .imgph{background:var(--panel2);border:1px dashed var(--line2);border-radius:8px;padding:8px 12px;color:var(--sub);font-size:12px;display:inline-block;}
+.preview .frontmatter{background:linear-gradient(90deg,rgba(185,138,255,.10),rgba(94,241,214,.06));border:1px solid var(--line2);border-radius:10px;padding:9px 13px;margin-bottom:14px;font-size:12px;color:var(--sub);}
+.preview .frontmatter .k{color:var(--pink);}
+.preview .task{list-style:none;margin-left:-1.2em;display:flex;gap:8px;align-items:flex-start;}
+.preview .task input{margin-top:5px;width:16px;height:16px;accent-color:var(--green);cursor:pointer;flex:none;}
+.preview .task.checked span{color:var(--dim);text-decoration:line-through;}
+
+.callout{border-radius:11px;margin:.8em 0;border:1px solid var(--line2);overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cc,var(--lav)) 14%,transparent),transparent);
+  border-left:3px solid var(--cc,var(--lav));box-shadow:0 0 14px color-mix(in srgb,var(--cc,var(--lav)) 22%,transparent);}
+.callout .cohead{display:flex;align-items:center;gap:8px;padding:8px 13px;font-weight:700;color:var(--cc,var(--lav));text-shadow:0 0 7px color-mix(in srgb,var(--cc,var(--lav)) 60%,transparent);}
+.callout.foldable .cohead{cursor:pointer;}
+.callout .cobody{padding:0 14px 10px;}
+.callout.folded .cobody{display:none;}
+.callout .fold{margin-left:auto;color:var(--sub);transition:transform .15s;}
+.callout.folded .fold{transform:rotate(-90deg);}
+
+.dash{flex:1;overflow-y:auto;padding:20px 24px;}
+.dash h2.dh{font-size:20px;margin:0 0 16px;font-weight:800;background:linear-gradient(90deg,var(--pink),var(--cyan),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;}
+.dcard{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:15px 16px;box-shadow:0 0 18px rgba(185,138,255,.07);}
+.dcard h3{margin:0 0 11px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;}
+.dcard:nth-child(4n+1) h3{color:var(--pink);} .dcard:nth-child(4n+2) h3{color:var(--teal);}
+.dcard:nth-child(4n+3) h3{color:var(--lav);} .dcard:nth-child(4n) h3{color:var(--peach);}
+.stat{display:flex;gap:18px;}
+.stat .n{font-size:26px;font-weight:800;}
+.dcard:nth-child(odd) .stat .n{color:var(--pink);text-shadow:var(--glowp);}
+.dcard:nth-child(even) .stat .n{color:var(--teal);text-shadow:var(--glowt);}
+.stat .l{font-size:11px;color:var(--sub);text-transform:uppercase;}
+.reclist{list-style:none;margin:0;padding:0;}
+.reclist li{padding:6px 0;border-top:1px solid var(--line);font-size:13px;cursor:pointer;color:var(--sub);display:flex;justify-content:space-between;gap:8px;}
+.reclist li:first-child{border-top:none;}
+.reclist li:hover{color:var(--cyan);}
+.reclist li .ago{color:var(--dim);font-size:11px;flex:none;}
+.tagcloud{display:flex;flex-wrap:wrap;gap:7px;}
+.tagcloud .tg{border-radius:20px;padding:3px 11px;font-size:12px;cursor:pointer;font-weight:600;border:1px solid transparent;}
+.tagcloud .tg:hover{filter:brightness(1.2);}
+.heat{display:flex;flex-wrap:wrap;gap:3px;}
+.heat .d{width:13px;height:13px;border-radius:3px;background:var(--panel2);}
+.heat .d.l1{background:#4a2f6e;} .heat .d.l2{background:#7b3fb0;} .heat .d.l3{background:#c45fd6;box-shadow:0 0 5px #c45fd6;} .heat .d.l4{background:var(--pink);box-shadow:0 0 7px var(--pink);}
+
+.habwrap{flex:1;overflow-y:auto;padding:24px;max-width:640px;margin:0 auto;width:100%;}
+.habhead{display:flex;align-items:center;gap:18px;margin-bottom:22px;}
+.ring{position:relative;width:78px;height:78px;flex:none;}
+.ring svg{transform:rotate(-90deg);filter:drop-shadow(0 0 6px var(--pink));}
+.ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--text);}
+.habhead .meta div{margin:2px 0;}
+.habhead .streak b{color:var(--peach);font-size:19px;text-shadow:0 0 7px rgba(255,179,138,.6);}
+.habhead .cnt b{color:var(--green);}
+.hrow{display:flex;align-items:center;gap:12px;padding:12px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:9px;}
+.hrow:first-child{border-top:none;}
+.hrow:hover{background:var(--panel);}
+.hrow input{width:20px;height:20px;accent-color:var(--pink);cursor:pointer;flex:none;}
+.hrow .nm{font-size:15px;}
+.hrow.done .nm{color:var(--dim);text-decoration:line-through;}
+.focusbox{width:100%;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:12px;color:var(--text);font:inherit;resize:vertical;min-height:80px;margin-top:8px;}
+.focusbox:focus{outline:none;border-color:var(--teal);box-shadow:var(--glowt);}
+.subtle{color:var(--sub);font-size:12px;}
+.sectit{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--lav);margin:22px 0 6px;}
+
+.welcome{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;text-align:center;padding:34px;}
+.welcome h1{font-size:34px;margin:0;font-weight:900;background:linear-gradient(90deg,var(--pink),var(--cyan),var(--lav),var(--peach));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.welcome p{color:var(--sub);max-width:480px;margin:0;}
+.welcome .pick{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+.pcard{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:18px;width:230px;text-align:left;cursor:pointer;transition:.15s;}
+.pcard:hover{border-color:var(--pink);box-shadow:var(--glowp);transform:translateY(-2px);}
+.pcard h3{margin:0 0 6px;color:var(--pink);}
+.pcard.b h3{color:var(--teal);}
+.pcard p{font-size:12.5px;color:var(--sub);}
+.hide{display:none!important;}
+
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);color:var(--text);border:1px solid var(--line2);
+  padding:10px 17px;border-radius:11px;font-size:13px;box-shadow:0 0 20px rgba(255,126,219,.3);opacity:0;transition:opacity .25s;pointer-events:none;z-index:80;}
+#toast.show{opacity:1;}
+
+.modal{position:fixed;inset:0;background:rgba(8,5,18,.7);display:none;align-items:center;justify-content:center;z-index:90;backdrop-filter:blur(3px);}
+.modal.show{display:flex;}
+.modal .box{background:var(--bg2);border:1px solid var(--line2);border-radius:15px;padding:22px;width:440px;max-width:93vw;box-shadow:0 0 30px rgba(185,138,255,.25);}
+.modal h3{margin:0 0 14px;color:var(--pink);}
+.modal label{display:block;font-size:12px;color:var(--sub);margin:11px 0 4px;}
+.modal input,.modal select{width:100%;background:var(--panel);border:1px solid var(--line2);border-radius:9px;padding:9px;color:var(--text);font:inherit;}
+.modal input:focus,.modal select:focus{outline:none;border-color:var(--teal);}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+.kbd{background:var(--panel2);border:1px solid var(--line2);border-radius:4px;padding:1px 6px;font-size:11px;font-family:monospace;}
+.note{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.5;}
+
+@media(max-width:740px){
+  .hamb{display:inline-flex;}
+  .sidebar{position:absolute;left:0;top:0;bottom:0;width:84%;max-width:330px;transform:translateX(-105%);transition:transform .22s;box-shadow:0 0 40px rgba(0,0,0,.6);}
+  .sidebar.open{transform:translateX(0);}
+  .preview.full{padding:18px 16px;}
+  .topbar .lbl{display:none;}
+  .split .editor,.split .preview{width:100%;}
+  .edwrap.split{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="btn sm ghost hamb" id="hambBtn">☰</button>
+  <div class="logo"><span class="t">🔱</span> <span class="grad">Trident</span> <span class="vault" id="vaultName"></span></div>
+  <div class="spacer"></div>
+  <button class="btn sm ghost" id="newBtn" title="New (Ctrl/Cmd-N)">＋<span class="lbl"> New</span></button>
+  <button class="btn sm ghost" id="saveBtn" title="Save (Ctrl/Cmd-S)">💾<span class="lbl"> Save</span></button>
+  <button class="btn sm ghost" id="modeBtn" title="Toggle view">👁<span class="lbl"> View</span></button>
+  <button class="btn sm ghost" id="helpBtn">？<span class="lbl"> Help</span></button>
+  <button class="btn sm accent" id="connBtn">⚡ Connect</button>
+</div>
+
+<div class="body">
+  <div class="sidebar" id="sidebar">
+    <div class="tabs">
+      <button class="tab active" data-view="editor">Files</button>
+      <button class="tab" data-view="dash">Dashboard</button>
+      <button class="tab" data-view="habits">Habits</button>
+    </div>
+    <div class="sidepane">
+      <div class="searchrow">
+        <input class="searchbox" id="search" placeholder="Search notes…">
+        <button class="iconbtn" id="reloadBtn" title="Reload from source">🔄</button>
+      </div>
+      <div class="tree" id="tree"><div class="subtle" style="padding:8px;">Connect to load your notes.</div></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="view active" id="view-editor">
+      <div class="welcome" id="welcome">
+        <h1>🔱 Trident Vault</h1>
+        <p>Your Obsidian vault, live on the web — edit from any device. Pick how to connect:</p>
+        <div class="pick">
+          <div class="pcard" id="pickGit">
+            <h3>⚡ GitHub (phone + anywhere)</h3>
+            <p>Connect a GitHub repo holding your notes. Edits commit to GitHub and sync to Obsidian on your PC. Works on mobile.</p>
+          </div>
+          <div class="pcard b" id="pickLocal">
+            <h3>📂 Local folder (desktop)</h3>
+            <p>Open your vault folder directly from this computer (Chrome/Edge). No cloud, no setup.</p>
+          </div>
+        </div>
+        <div class="subtle">Press <span class="kbd">？ Help</span> for setup steps.</div>
+      </div>
+      <div class="edbar hide" id="edbar">
+        <span class="path" id="edpath"></span>
+        <span class="dirty hide" id="dirty">● unsaved</span>
+        <button class="btn sm" id="edSave">Save</button>
+      </div>
+      <div class="edwrap hide" id="edwrap">
+        <textarea class="editor hidden" id="editor" spellcheck="false"></textarea>
+        <div class="preview full" id="preview"></div>
+      </div>
+    </div>
+    <div class="view" id="view-dash"><div class="dash" id="dash"><div class="subtle">Connect to build the dashboard.</div></div></div>
+    <div class="view" id="view-habits"><div class="habwrap" id="habwrap"><div class="subtle">Connect to track habits.</div></div></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div class="modal" id="connModal">
+  <div class="box">
+    <h3>⚡ Connect to GitHub</h3>
+    <label>Owner (your GitHub username)</label>
+    <input id="ghOwner" placeholder="prathampower10" autocapitalize="off" autocomplete="off">
+    <label>Repository name</label>
+    <input id="ghRepo" placeholder="my-vault" autocapitalize="off" autocomplete="off">
+    <label>Branch</label>
+    <input id="ghBranch" placeholder="main" value="main" autocapitalize="off" autocomplete="off">
+    <label>Personal access token (fine-grained, Contents: Read &amp; write)</label>
+    <input id="ghToken" type="password" placeholder="github_pat_…" autocomplete="off">
+    <div class="note">Your token is stored only in this browser (localStorage) and sent straight to GitHub — never to anyone else. Use a fine-grained token scoped to just this one repo. See Help for how to make one.</div>
+    <div class="row">
+      <button class="btn ghost" id="connCancel">Cancel</button>
+      <button class="btn" id="connForget">Disconnect</button>
+      <button class="btn accent" id="connSave">Connect</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="newModal">
+  <div class="box">
+    <h3>＋ New note</h3>
+    <label>Title</label><input id="nmTitle" placeholder="My new note">
+    <label>Folder</label><select id="nmFolder"></select>
+    <label>Template</label>
+    <select id="nmTemplate">
+      <option value="blank">Blank</option>
+      <option value="daily">🔱 Daily Brief (habits + focus)</option>
+      <option value="note">Main note (frontmatter + up link)</option>
+    </select>
+    <div class="row"><button class="btn ghost" id="nmCancel">Cancel</button><button class="btn accent" id="nmCreate">Create</button></div>
+  </div>
+</div>
+
+<div class="modal" id="helpModal">
+  <div class="box" style="width:560px;">
+    <h3>🔱 Setup &amp; how to use</h3>
+    <div style="font-size:13px;color:var(--sub);line-height:1.7;max-height:62vh;overflow-y:auto;">
+      <b style="color:var(--teal);">Use it on your phone (GitHub):</b><br>
+      1. Make a free GitHub account &amp; create a repo (e.g. <code>my-vault</code>). Upload your vault's <code>.md</code> notes into it.<br>
+      2. GitHub → Settings → Developer settings → <b>Fine-grained tokens</b> → Generate. Repository access: only your vault repo. Permissions: <b>Contents → Read and write</b>. Copy the token.<br>
+      3. On this site tap <b>⚡ Connect</b>, enter owner, repo, branch, token. Done — browse &amp; edit anywhere.<br>
+      4. Keep your PC's Obsidian in sync with the <b>Obsidian Git</b> plugin (auto pull/push).<br><br>
+      <b style="color:var(--pink);">Editing:</b> click a note → edit → <span class="kbd">Ctrl/Cmd-S</span> or auto-save. Tick <code>- [ ]</code> boxes in preview and they commit instantly.<br>
+      <b style="color:var(--pink);">View</b> cycles Preview → Edit → Split. <b>Wikilinks</b> <code>[[Note]]</code> are clickable.<br>
+      <b style="color:var(--lav);">Dashboard</b>: habit streak, recent notes, rainbow tag cloud, daily-note heat calendar.<br>
+      <b style="color:var(--lav);">Habits</b>: today's checklist + focus, written to <code>Calendar/YYYY-MM-DD.md</code>.<br>
+      <b style="color:var(--peach);">Install on phone:</b> open the site in Chrome/Safari → Share → <b>Add to Home Screen</b>. Runs full-screen like an app.<br>
+      <span class="subtle">Desktop-only option: 📂 Local folder uses your computer's files directly, no cloud.</span>
+    </div>
+    <div class="row"><button class="btn accent" id="helpClose">Got it</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
